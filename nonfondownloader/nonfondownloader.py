@@ -322,7 +322,7 @@ def load_metadata_tmdb(series_id: str, season:int) -> dict:
     # Check the file existence
     cache_file = Path("metadata.json")
     if cache_file.exists():
-        last_cache_date = datetime.fromtimestamp(cache_file.stat().st_mtime)  # noqa: DTZ006
+        last_cache_date = datetime.fromtimestamp(cache_file.stat().st_mtime)
         fetch_succeeded = False
         while True:
             print(f"\n\nThere exists a previous cached matadata.\nLast fetched time:\t{last_cache_date.strftime("%Y-%m-%d %H:%M:%S")}")
