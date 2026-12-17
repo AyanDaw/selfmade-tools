@@ -3,10 +3,40 @@ import re
 import sys
 import time
 import zipfile
+from dataclasses import dataclass, field
 from pathlib import Path
 
 import requests
 from dotenv import dotenv_values
+
+
+@dataclass(frozen=True)
+class NHConfig:
+    apiKey: str = field(repr=False) # n...g, 52 chars api key
+    siteUrl: str # www.example.com
+    tagType: str # eg. "artist".
+    tagValue: str # eg. "ayan daw"
+    revDownOrder: bool
+    outputDir: Path # eg. "/home/user/Downloads/"
+    leastRequestDelay: int # eg. 2
+    maxRetries: int # eg. 5
+    keepZipFiles: bool
+    dryRun: bool
+
+    @property
+    def tag(self) -> str:
+        # eg. "artist:'ayan daw'"
+        return f"{self.tagType.lower()}:\"{self.tagValue}\"" 
+    
+    @property
+    def baseApiUrl(self) -> str:
+        # eg. https://www.example.com/api/v2
+        return f"https://{self.siteUrl.replace("https://", "").strip().strip('/')}/api/v2"
+
+    @property
+    def outputTagDir(self) -> Path:
+        # eg. ".../artist/ayan daw"
+        return self.outputDir / self.tagType / self.tag().replace(":". "")
 
 HOME = Path.home()
 def create_session(apikey) -> requests.Session:
