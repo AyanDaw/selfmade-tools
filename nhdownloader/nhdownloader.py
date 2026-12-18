@@ -36,7 +36,9 @@ class NHConfig:
     @property
     def outputTagDir(self) -> Path:
         # eg. ".../artist/ayan daw"
-        return self.outputDir / self.tagType / self.tag().replace(":". "")
+        return Path(safe_name(str(self.outputDir / self.tagType / self.tag)))
+
+        
 
 HOME = Path.home()
 def create_session(apikey) -> requests.Session:
