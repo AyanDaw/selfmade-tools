@@ -9,6 +9,18 @@ from pathlib import Path
 import requests
 from dotenv import dotenv_values
 
+# ####################################
+# Configs
+# ####################################
+
+HOME: Path = Path.home()
+Downloads_folder: Path = HOME / "Downloads"
+
+def safe_name(name: str) -> str:
+    """Remove characters unsuitable for filesystem names."""
+    name = re.sub(r'[<>:"/\\|?*\x00-\x1f]', "_", name)
+    return name.strip(" .") or "Untitled"
+
 
 @dataclass(frozen=True)
 class NHConfig:
@@ -25,22 +37,20 @@ class NHConfig:
 
     @property
     def tag(self) -> str:
-        # eg. "artist:'ayan daw'"
+        # eg. 'artist:"ayan daw"'
         return f"{self.tagType.lower()}:\"{self.tagValue}\"" 
     
     @property
     def baseApiUrl(self) -> str:
         # eg. https://www.example.com/api/v2
-        return f"https://{self.siteUrl.replace("https://", "").strip().strip('/')}/api/v2"
+        return f"https://{self.siteUrl.strip().removeprefix('https://').removeprefix('http://').strip().strip('/')}/api/v2"
 
     @property
     def outputTagDir(self) -> Path:
         # eg. ".../artist/ayan daw"
-        return Path(safe_name(str(self.outputDir / self.tagType / self.tag)))
+        return self.outputDir / safe_name(self.tagType) / safe_name(self.tagValue)
+      
 
-        
-
-HOME = Path.home()
 def create_session(apikey) -> requests.Session:
     HEADERS = {
         "Authorization": f"Key {apikey}",
@@ -51,10 +61,7 @@ def create_session(apikey) -> requests.Session:
     session.headers.update(HEADERS)
     return session
 
-def safe_name(name):
-    """Remove characters unsuitable for filesystem names."""
-    name = re.sub(r'[<>:"/\\|?*\x00-\x1f]', "_", name)
-    return name.strip(" .") or "Untitled"
+
 
 def extract_zip(source:Path, destination: Path):
     destination.mkdir(parents=True, exist_ok=True)
